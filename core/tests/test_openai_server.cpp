@@ -468,7 +468,9 @@ void test_null_nested_optional_fields() {
     const std::vector<std::pair<const char*, const char*>> fields = {
         {"/messages/1", "name"},
         {"/messages/3", "name"},
+        {"/messages/4", "tool_call_id"},
         {"/messages/5", "tool_calls"},
+        {"/messages/5", "tool_call_id"},
         {"/tools/0/function", "description"},
         {"/tools/0/function", "parameters"}};
     for (bool structured : {true, false}) {
@@ -504,6 +506,10 @@ void test_null_nested_optional_fields() {
     empty["messages"].push_back(
         {{"role", "assistant"}, {"content", nullptr}, {"tool_calls", nullptr}});
     check(fixture.post(empty)->status == 400, "assistant without content or tool calls rejected");
+
+    auto nullToolCallId = request;
+    nullToolCallId["messages"][3]["tool_call_id"] = nullptr;
+    check(fixture.post(nullToolCallId)->status == 400, "tool result with null id rejected");
 
     auto& schema = request["tools"][0]["function"]["parameters"];
     schema["properties"]["path"] = {{"enum", Json::array({"a.txt", nullptr})},
